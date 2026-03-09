@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>hello-app · gcloude</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #020617;
+      color: #e2e8f0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .card {
+      background: #0f172a;
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 16px;
+      padding: 40px;
+      max-width: 480px;
+      width: 100%;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(16,185,129,0.1);
+      border: 1px solid rgba(16,185,129,0.2);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 12px;
+      color: #6ee7b7;
+      margin-bottom: 20px;
+    }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: #10b981; animation: pulse 2s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+    h1 { font-size: 26px; font-weight: 700; color: #f8fafc; margin-bottom: 6px; }
+    .subtitle { font-size: 14px; color: #64748b; margin-bottom: 28px; }
+    .grid { display: grid; gap: 10px; }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.05);
+      border-radius: 10px;
+      padding: 12px 16px;
+    }
+    .label { font-size: 13px; color: #64748b; }
+    .value { font-size: 13px; font-weight: 500; color: #cbd5e1; font-family: monospace; }
+    .loading { color: #475569; font-style: italic; }
+    .footer { margin-top: 24px; text-align: center; font-size: 12px; color: #334155; }
+    a { color: #38bdf8; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="badge"><div class="dot"></div> Running</div>
+    <h1>hello-app</h1>
+    <p class="subtitle">Deployed via gcloude hosting platform</p>
+
+    <div class="grid" id="info">
+      <div class="row"><span class="label">Status</span><span class="value loading" id="status">loading...</span></div>
+      <div class="row"><span class="label">Hostname</span><span class="value" id="hostname">—</span></div>
+      <div class="row"><span class="label">Node.js</span><span class="value" id="node">—</span></div>
+      <div class="row"><span class="label">Uptime</span><span class="value" id="uptime">—</span></div>
+      <div class="row"><span class="label">Memory</span><span class="value" id="memory">—</span></div>
+      <div class="row"><span class="label">Time</span><span class="value" id="time">—</span></div>
+    </div>
+
+    <div class="footer">
+      Deployed on <a href="http://localhost" target="_blank">gcloude.local</a> ·
+      <a href="/api/info" target="_blank">/api/info</a>
+    </div>
+  </div>
+
+  <script>
+    async function load() {
+      try {
+        const res = await fetch('/api/info');
+        const d = await res.json();
+        document.getElementById('status').textContent = '✓ ok';
+        document.getElementById('status').style.color = '#6ee7b7';
+        document.getElementById('hostname').textContent = d.hostname;
+        document.getElementById('node').textContent = d.node;
+        document.getElementById('uptime').textContent = d.uptime + 's';
+        document.getElementById('memory').textContent = d.memory.used + ' MB';
+        document.getElementById('time').textContent = new Date(d.time).toLocaleTimeString('ru-RU');
+      } catch (e) {
+        document.getElementById('status').textContent = '✗ error';
+        document.getElementById('status').style.color = '#f87171';
+      }
+    }
+    load();
+    setInterval(load, 5000);
+  </script>
+</body>
+</html>
